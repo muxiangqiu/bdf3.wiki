@@ -2,7 +2,7 @@
 bdf3-dorado-jpa模块是对bdf3-jpa模块的扩张，集成与它。为了更好的与dorado相关API无缝集成。例如Page、Criteria等。支持在实体类主从表没有有建关系的其况下，零代码实现跨表查询。
 ## 目标与特色
 ### 目标
-简化JPA相关API，增强代码的可读性，提示开发效率。对于一个mis系统，可能80%以上的代码都是围绕着数据的操作，优化数据操作API，对提升项目开发效率是非常有效的。
+简化JPA相关API，增强代码的可读性，提示开发效率。对于一个mis系统，可能90%以上的代码都是围绕着数据的操作，优化数据操作API，对提升项目开发效率是非常有效的。
 ### 特色
 * 智能适配多数据源
 * 极简设计
@@ -82,11 +82,11 @@ bdf3-dorado-jpa模块是对bdf3-jpa模块的扩张，集成与它。为了更好
     .equal ...
     .ge ...
     .or()
-    	.equal ...
+      .equal ...
+      .ge ...
+      .and()
+        .equal ...
         .ge ...
-        .and()
-        	.equal ...
-            .ge ...
     ...
     ...
 ```
@@ -99,7 +99,7 @@ bdf3-dorado-jpa模块是对bdf3-jpa模块的扩张，集成与它。为了更好
 ```
 2. 按固定条件查询数据
 ```java
-	Jpa
+	JpaUtil
       .linq(User.class)
       .equals("age", 18)
       .ge("salary", 5000)
@@ -115,7 +115,7 @@ bdf3-dorado-jpa模块是对bdf3-jpa模块的扩张，集成与它。为了更好
 
 3. 按动态条件查询数据
 ```java
-	Jpa
+	JpaUtil
     	.linq(User.class)
         .addIf(xxx)
         	.quals("age", 18)
@@ -126,7 +126,7 @@ bdf3-dorado-jpa模块是对bdf3-jpa模块的扩张，集成与它。为了更好
 
 4. 查询部分实体属性
 ```java
-	Jpa
+	JpaUtil
     	.linq(User.class)
         .select("id", "name")
         .list();
@@ -134,76 +134,76 @@ bdf3-dorado-jpa模块是对bdf3-jpa模块的扩张，集成与它。为了更好
 
 5. 查询所有数据
 ```java
-	Jpa.linq(User.class).list();
+	JpaUtil.linq(User.class).list();
     /*或者*／
-	Jpa.findAll(User.class);
+	JpaUtil.findAll(User.class);
 ```
 
 6. 分页查询数据
 ```java
-	Jpa.linq(User.class).paging(page);
+	JpaUtil.linq(User.class).paging(page);
 ```
 
 7. 过滤栏查询数据
 ```java
-	Jpa.linq(User.class).where(criteria).paging(page);
+	JpaUtil.linq(User.class).where(criteria).paging(page);
 ```
 
 8. 查询一条数据
 ```java
-	User user = Jpa.linq(User.class).equals("id", "001").findOne();
+	User user = JpaUtil.linq(User.class).equals("id", "001").findOne();
     /*或者*／
-	User user = Jpa.getOne(User.class, "001");
+	User user = JpaUtil.getOne(User.class, "001");
 ```
 
 9. 查询数据条数
 ```java
-	Long count = Jpa.linq(User.class).count();
+	Long count = JpaUtil.linq(User.class).count();
 ```
 
 10. 判断数据存在
 ```java
-	boolean isExists = Jpa.linq(User.class).exists();
+	boolean isExists = JpaUtil.linq(User.class).exists();
 ```
 
 11. 标准持久化数据
 ```java
-	Jpa.persist(user);
+	JpaUtil.persist(user);
 ```
 
 12. 标准批量持久化数据
 ```java
-	Jpa.persist(users);
+	JpaUtil.persist(users);
 ```
 
 13. 批量智能保存数据（根据EntityState执行对应的persist、merge和remove）
 ```java
-	Jpa.persist(users);
+	JpaUtil.persist(users);
 ```
 
 14. 标准更新数据
 ```java
-	Jpa.merge(user);
+	JpaUtil.merge(user);
 ```
 
 15. 标准批量更新数据
 ```java
-	Jpa.merge(users);
+	JpaUtil.merge(users);
 ```
 
 16. 标准删除数据
 ```java
-	Jpa.remove(user);
+	JpaUtil.remove(user);
 ```
 
 17. 标准批量删除数据
 ```java
-	Jpa.remove(users);
+	JpaUtil.remove(users);
 ```
 
 18. 条件批量更新数据
 ```java
-	Jpa
+	JpaUtil
     	.linu(User.class)
     	.le("age", 18)
         .set("salary", 0)
@@ -212,7 +212,7 @@ bdf3-dorado-jpa模块是对bdf3-jpa模块的扩张，集成与它。为了更好
 
 19. 条件批量删除数据
 ```java
-	Jpa
+	JpaUtil
     	.lind(User.class)
     	.le("age", 18)
         .delete();
