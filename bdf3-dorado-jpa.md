@@ -100,14 +100,14 @@ bdf3-dorado-jpa模块是对bdf3-jpa模块的扩张，集成与它。为了更好
 2. 按固定条件查询数据
 ```java
 	JpaUtil
-      .linq(User.class)
-      .equals("age", 18)
-      .ge("salary", 5000)
-      .or()
-      	isTrue("married")
-        .equals("deptId", "001")
-      .end()
-      .list();
+          .linq(User.class)
+          .equals("age", 18)
+          .ge("salary", 5000)
+          .or()
+      	    .isTrue("married")
+            .equals("deptId", "001")
+          .end()
+          .list();
       /******************************************************************
 	   * 近似于：select * from user where arg = 18 and salay >= 5000 and (married=1 or deptid = '001')   
        ******************************************************************/  
