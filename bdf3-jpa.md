@@ -2,7 +2,7 @@
 bdf3-jpa是基于JPA实现的。为了更好与spring-data-jpa集成，所有，也依赖spring-data-jpa。通过它，我们可以实现数据表的增删除改查。
 ## 目标与特色
 ### 目标
-简化JPA相关API，增强代码的可读性，提示开发效率。对于一个mis系统，可能80%以上的代码都是围绕着数据的操作，优化数据操作API，对提升项目开发效率是非常有效的。
+简化JPA相关API，增强代码的可读性，提示开发效率。对于一个mis系统，可能90%以上的代码都是围绕着数据的操作，优化数据操作API，对提升项目开发效率是非常有效的。
 ### 特色
 * 智能适配多数据源
 * 极简设计
@@ -10,62 +10,51 @@ bdf3-jpa是基于JPA实现的。为了更好与spring-data-jpa集成，所有，
 * 结构化API设计
 #### 智能适配多数据源
   
-当你对实体类进行增删改查的时候，不需要关心实体类是属于哪一个数据源，这些对用户是完全透明，Dorado JPA内部会智能帮我们判断。
+当你对实体类进行增删改查的时候，不需要关心实体类是属于哪一个数据源，这些对用户是完全透明，内部会智能帮我们判断。
    
 #### 极简设计
-数据密集性系统，往往90%以上的代码是数据库操作有关。所以简化API是极为重要。首先，所以的API入口只有一个，且通过一个名字极短的工具类提供-Jpa。看如下例子(数据的增删改)：
+数据密集性系统，往往90%以上的代码是数据库操作有关。所以简化API是极为重要。首先，所以的API入口只有一个，且通过一个名字极短的工具类提供-JpaUitl。看如下例子(数据的增删改)：
 以前的话
 ```java
-	@DataResolver
 	@Transactional
 	public void oldSave(List<User> users) {
-		EntityManager em = ......
-		for (User user : users) {
-			EntityState state = EntityUtils.getState(user);
-			if (EntityState.NEW.equals(state)) {
-				em.persist(user);
-			} else if (EntityState.MODIFIED.equals(state)) {
-				em.merge(user);
-			} else if (EntityState.DELETED.equals(state)) {
-				em.merge(user);
-				em.remove(user);
-			}
-		}
+	  EntityManager em = ......
+	  for (User user : users) {
+	    em.persist(user)
+	  }
 	}
 ```
 现在的话
 ```java
-	@DataResolver
 	@Transactional
 	public void save(List<User> users) {
-		Jpa.save(users);
+	  JpaUtil.persist(users);
 	}
 ```
 
 #### 方法链式调用
 为结构化查询体功能条件。代码更连贯，增强可读性。
-如下(分页+过滤栏+部分字段查询+动态条件+固定条件+排序)：
+如下(分页+过滤栏+部分字段查询+固定条件+排序)：
 ```java
-	@DataResolver
 	@Transactional(readOnly = true)
-	public void load(Page<User> page, Criteria criteria, String deptId) {
-		Jpa
-			.linq(User.class)
-			.select("id", "name", "age")
-			.where(criteria)
-            .addIf(deptId)
-				.equal("deptId", deptId)
-			.endIf()
-			.gt("age", 18)
-			.or()
-				.isTrue("married")
-				.and()
-					.ge("salary", 5000)
-					.le("salary", 2000)
-				.end()
-			.end()
-			.desc("createAt", "name")
-			.paging(page);
+	public Page<User> load(Pageable pageable, String deptId) {
+		JpaUtil
+		  .linq(User.class)
+		  .select("id", "name", "age")
+		  .where(criteria)
+                  .addIf(deptId)
+		    .equal("deptId", deptId)
+	          .endIf()
+		  .gt("age", 18)
+		  .or()
+		    .isTrue("married")
+		    .and()
+		      .ge("salary", 5000)
+		      .le("salary", 2000)
+		    .end()
+		  .end()
+		  .desc("createAt", "name")
+		  .paging(pageable);
 		/**********************************************************************************************************************************************
 		 * 当deptId为空时，近似于：select id, name, age from user where arg > 18 and (married=1 or salary >= 5000 and salay <= 2000 order by createat desc, name desc)   
 		 * 当deptId不为空时，近似于：select id, name, age from user where deptid = xxx arg > 18 and (married=1 or salary >= 5000 and salay <= 2000 order by createat desc, name desc)
@@ -82,11 +71,11 @@ bdf3-jpa是基于JPA实现的。为了更好与spring-data-jpa集成，所有，
     .equal ...
     .ge ...
     .or()
-    	.equal ...
+      .equal ...
+      .ge ...
+      .and()
+        .equal ...
         .ge ...
-        .and()
-        	.equal ...
-            .ge ...
     ...
     ...
 ```
@@ -99,15 +88,15 @@ bdf3-jpa是基于JPA实现的。为了更好与spring-data-jpa集成，所有，
 ```
 2. 按固定条件查询数据
 ```java
-	Jpa
-      .linq(User.class)
-      .equals("age", 18)
-      .ge("salary", 5000)
-      .or()
-      	isTrue("married")
-        .equals("deptId", "001")
-      .end()
-      .list();
+	JpaUtil
+          .linq(User.class)
+          .equals("age", 18)
+          .ge("salary", 5000)
+          .or()
+      	    .isTrue("married")
+            .equals("deptId", "001")
+          .end()
+          .list();
       /******************************************************************
 	   * 近似于：select * from user where arg = 18 and salay >= 5000 and (married=1 or deptid = '001')   
        ******************************************************************/  
@@ -115,106 +104,96 @@ bdf3-jpa是基于JPA实现的。为了更好与spring-data-jpa集成，所有，
 
 3. 按动态条件查询数据
 ```java
-	Jpa
-    	.linq(User.class)
-        .addIf(xxx)
-        	.quals("age", 18)
-        .endIf()
-        .select("id", "name")
-        .list();
+	JpaUtil
+    	  .linq(User.class)
+          .addIf(xxx)
+            .quals("age", 18)
+          .endIf()
+          .select("id", "name")
+          .list();
 ```
 
 4. 查询部分实体属性
 ```java
-	Jpa
-    	.linq(User.class)
-        .select("id", "name")
-        .list();
+	JpaUtil
+    	  .linq(User.class)
+          .select("id", "name")
+          .list();
 ```
 
 5. 查询所有数据
 ```java
-	Jpa.linq(User.class).list();
-    /*或者*／
-	Jpa.findAll(User.class);
+	JpaUtil.linq(User.class).list();
+    或者
+	JpaUtil.findAll(User.class);
 ```
 
 6. 分页查询数据
 ```java
-	Jpa.linq(User.class).paging(page);
+	JpaUtil.linq(User.class).paging(pageable);
 ```
 
-7. 过滤栏查询数据
+7. 查询一条数据
 ```java
-	Jpa.linq(User.class).where(criteria).paging(page);
+	User user = JpaUtil.linq(User.class).equals("id", "001").findOne();
+    或者
+	User user = JpaUtil.getOne(User.class, "001");
 ```
 
-8. 查询一条数据
+8. 查询数据条数
 ```java
-	User user = Jpa.linq(User.class).equals("id", "001").findOne();
-    /*或者*／
-	User user = Jpa.getOne(User.class, "001");
+	Long count = JpaUtil.linq(User.class).count();
 ```
 
-9. 查询数据条数
+9. 判断数据存在
 ```java
-	Long count = Jpa.linq(User.class).count();
+	boolean isExists = JpaUtil.linq(User.class).exists();
 ```
 
-10. 判断数据存在
+10. 标准持久化数据
 ```java
-	boolean isExists = Jpa.linq(User.class).exists();
+	JpaUtil.persist(user);
 ```
 
-11. 标准持久化数据
+11. 标准批量持久化数据
 ```java
-	Jpa.persist(user);
+	JpaUtil.persist(users);
 ```
 
-12. 标准批量持久化数据
+12. 标准更新数据
 ```java
-	Jpa.persist(users);
+	JpaUtil.merge(user);
 ```
 
-13. 批量智能保存数据（根据EntityState执行对应的persist、merge和remove）
+14. 标准批量更新数据
 ```java
-	Jpa.persist(users);
+	JpaUtil.merge(users);
 ```
 
-14. 标准更新数据
+15. 标准删除数据
 ```java
-	Jpa.merge(user);
+	JpaUtil.remove(user);
 ```
 
-15. 标准批量更新数据
+16. 标准批量删除数据
 ```java
-	Jpa.merge(users);
+	JpaUtil.remove(users);
 ```
 
-16. 标准删除数据
+17. 条件批量更新数据
 ```java
-	Jpa.remove(user);
+	JpaUtil
+    	  .linu(User.class)
+    	  .le("age", 18)
+          .set("salary", 0)
+          .update();
 ```
 
-17. 标准批量删除数据
+18. 条件批量删除数据
 ```java
-	Jpa.remove(users);
-```
-
-18. 条件批量更新数据
-```java
-	Jpa
-    	.linu(User.class)
-    	.le("age", 18)
-        .set("salary", 0)
-        .update();
-```
-
-19. 条件批量删除数据
-```java
-	Jpa
-    	.lind(User.class)
-    	.le("age", 18)
-        .delete();
+	JpaUtil
+    	  .lind(User.class)
+    	  .le("age", 18)
+          .delete();
 ```
 
