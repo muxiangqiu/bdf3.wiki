@@ -1,5 +1,5 @@
 ## 简介
-bdf3-jpa是基于JPA实现的。为了更好与spring-data-jpa集成，所有，也依赖spring-data-jpa。通过它，我们可以实现数据表的增删除改查。
+bdf3-dorado-jpa模块是对bdf3-jpa模块的扩张，集成与它。为了更好的与dorado相关API无缝集成。例如Page、Criteria等。支持在实体类主从表没有有建关系的其况下，零代码实现跨表查询。
 ## 目标与特色
 ### 目标
 简化JPA相关API，增强代码的可读性，提示开发效率。对于一个mis系统，可能80%以上的代码都是围绕着数据的操作，优化数据操作API，对提升项目开发效率是非常有效的。
@@ -10,27 +10,27 @@ bdf3-jpa是基于JPA实现的。为了更好与spring-data-jpa集成，所有，
 * 结构化API设计
 #### 智能适配多数据源
   
-当你对实体类进行增删改查的时候，不需要关心实体类是属于哪一个数据源，这些对用户是完全透明，Dorado JPA内部会智能帮我们判断。
+当你对实体类进行增删改查的时候，不需要关心实体类是属于哪一个数据源，这些对用户是完全透明，内部会智能帮我们判断。
    
 #### 极简设计
-数据密集性系统，往往90%以上的代码是数据库操作有关。所以简化API是极为重要。首先，所以的API入口只有一个，且通过一个名字极短的工具类提供-Jpa。看如下例子(数据的增删改)：
+数据密集性系统，往往90%以上的代码是数据库操作有关。所以简化API是极为重要。首先，所以的API入口只有一个，且通过一个名字极短的工具类提供-JpaUitl。看如下例子(数据的增删改)：
 以前的话
 ```java
 	@DataResolver
 	@Transactional
 	public void oldSave(List<User> users) {
-		EntityManager em = ......
-		for (User user : users) {
-			EntityState state = EntityUtils.getState(user);
-			if (EntityState.NEW.equals(state)) {
-				em.persist(user);
-			} else if (EntityState.MODIFIED.equals(state)) {
-				em.merge(user);
-			} else if (EntityState.DELETED.equals(state)) {
-				em.merge(user);
-				em.remove(user);
-			}
-		}
+	  EntityManager em = ......
+	  for (User user : users) {
+	    EntityState state = EntityUtils.getState(user);
+	      if (EntityState.NEW.equals(state)) {
+	        em.persist(user);
+	      } else if (EntityState.MODIFIED.equals(state)) {
+	        em.merge(user);
+	      } else if (EntityState.DELETED.equals(state)) {
+		em.merge(user);
+		em.remove(user);
+	      }
+	  }
 	}
 ```
 现在的话
@@ -38,7 +38,7 @@ bdf3-jpa是基于JPA实现的。为了更好与spring-data-jpa集成，所有，
 	@DataResolver
 	@Transactional
 	public void save(List<User> users) {
-		Jpa.save(users);
+	  JpaUtil.save(users);
 	}
 ```
 
@@ -49,23 +49,23 @@ bdf3-jpa是基于JPA实现的。为了更好与spring-data-jpa集成，所有，
 	@DataResolver
 	@Transactional(readOnly = true)
 	public void load(Page<User> page, Criteria criteria, String deptId) {
-		Jpa
-			.linq(User.class)
-			.select("id", "name", "age")
-			.where(criteria)
-            .addIf(deptId)
-				.equal("deptId", deptId)
-			.endIf()
-			.gt("age", 18)
-			.or()
-				.isTrue("married")
-				.and()
-					.ge("salary", 5000)
-					.le("salary", 2000)
-				.end()
-			.end()
-			.desc("createAt", "name")
-			.paging(page);
+		JpaUtil
+		  .linq(User.class)
+		  .select("id", "name", "age")
+		  .where(criteria)
+                  .addIf(deptId)
+		    .equal("deptId", deptId)
+	          .endIf()
+		  .gt("age", 18)
+		  .or()
+		    .isTrue("married")
+		    .and()
+		      .ge("salary", 5000)
+		      .le("salary", 2000)
+		    .end()
+		  .end()
+		  .desc("createAt", "name")
+		  .paging(page);
 		/**********************************************************************************************************************************************
 		 * 当deptId为空时，近似于：select id, name, age from user where arg > 18 and (married=1 or salary >= 5000 and salay <= 2000 order by createat desc, name desc)   
 		 * 当deptId不为空时，近似于：select id, name, age from user where deptid = xxx arg > 18 and (married=1 or salary >= 5000 and salay <= 2000 order by createat desc, name desc)
