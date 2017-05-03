@@ -116,26 +116,26 @@ bdf3-dorado-jpa模块是对bdf3-jpa模块的扩张，集成与它。为了更好
 3. 按动态条件查询数据
 ```java
 	JpaUtil
-    	.linq(User.class)
-        .addIf(xxx)
-        	.quals("age", 18)
-        .endIf()
-        .select("id", "name")
-        .list();
+    	  .linq(User.class)
+          .addIf(xxx)
+            .quals("age", 18)
+          .endIf()
+          .select("id", "name")
+          .list();
 ```
 
 4. 查询部分实体属性
 ```java
 	JpaUtil
-    	.linq(User.class)
-        .select("id", "name")
-        .list();
+    	  .linq(User.class)
+          .select("id", "name")
+          .list();
 ```
 
 5. 查询所有数据
 ```java
 	JpaUtil.linq(User.class).list();
-    /*或者*／
+    或者
 	JpaUtil.findAll(User.class);
 ```
 
@@ -152,7 +152,7 @@ bdf3-dorado-jpa模块是对bdf3-jpa模块的扩张，集成与它。为了更好
 8. 查询一条数据
 ```java
 	User user = JpaUtil.linq(User.class).equals("id", "001").findOne();
-    /*或者*／
+    或者
 	User user = JpaUtil.getOne(User.class, "001");
 ```
 
@@ -204,17 +204,17 @@ bdf3-dorado-jpa模块是对bdf3-jpa模块的扩张，集成与它。为了更好
 18. 条件批量更新数据
 ```java
 	JpaUtil
-    	.linu(User.class)
-    	.le("age", 18)
-        .set("salary", 0)
-        .update();
+    	  .linu(User.class)
+    	  .le("age", 18)
+          .set("salary", 0)
+          .update();
 ```
 
 19. 条件批量删除数据
 ```java
 	JpaUtil
-    	.lind(User.class)
-    	.le("age", 18)
-        .delete();
+    	  .lind(User.class)
+    	  .le("age", 18)
+          .delete();
 ```
 
