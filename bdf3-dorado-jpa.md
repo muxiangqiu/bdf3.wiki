@@ -178,7 +178,7 @@ bdf3-dorado-jpa模块是对bdf3-jpa模块的扩张，集成与它。为了更好
 
 13. 批量智能保存数据（根据EntityState执行对应的persist、merge和remove）
 ```java
-	JpaUtil.persist(users);
+	JpaUtil.save(users);
 ```
 
 14. 标准更新数据
